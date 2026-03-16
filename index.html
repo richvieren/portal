@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Psychic Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --obsidian: #010e0e;
+  --plum-deep: #012626;
+  --plum-mid: #093631;
+  --plum-light: #1B5953;
+  --plum-glow: #267a6e;
+  --gold: #D4A843;
+  --gold-light: #f0c870;
+  --gold-dim: #a07e30;
+  --glass-bg: rgba(27, 89, 83, 0.14);
+  --glass-bg-hover: rgba(27, 89, 83, 0.24);
+  --glass-border: rgba(212, 168, 67, 0.15);
+  --glass-border-hover: rgba(212, 168, 67, 0.35);
+  --text: rgba(206, 209, 200, 0.95);
+  --text-dim: rgba(212, 168, 67, 0.55);
+  --text-muted: rgba(206, 209, 200, 0.45);
+  --blur: blur(20px);
+  --blur-heavy: blur(40px);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #010e0e;
+  color: var(--text);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ===== BACKGROUND ===== */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.bg-gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 10%, rgba(27,89,83,0.5) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 80%, rgba(1,38,38,0.9) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(38,122,110,0.12) 0%, transparent 70%),
+    linear-gradient(160deg, #010e0e 0%, #012626 40%, #010e0e 100%);
+}
+
+.bg-orbs {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.4;
+  animation: orbFloat var(--dur, 20s) ease-in-out infinite alternate;
+}
+
+.orb-1 { width: 400px; height: 400px; background: rgba(27,89,83,0.4); top: -100px; left: -100px; --dur: 25s; }
+.orb-2 { width: 300px; height: 300px; background: rgba(212,168,67,0.1); top: 30%; right: -80px; --dur: 18s; animation-delay: -8s; }
+.orb-3 { width: 350px; height: 350px; background: rgba(9,54,49,0.7); bottom: -50px; left: 20%; --dur: 22s; animation-delay: -12s; }
+
+@keyframes orbFloat {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(30px, -40px) scale(1.1); }
+}
+
+/* Stars */
+.stars { position: absolute; inset: 0; }
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  animation: twinkle var(--d) ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: var(--min-op); }
+  50% { opacity: var(--max-op); }
+}
+
+/* Noise texture overlay */
+.noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+
+/* ===== GLASS COMPONENTS ===== */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+}
+
+.glass-heavy {
+  background: rgba(9, 54, 49, 0.55);
+  backdrop-filter: var(--blur-heavy);
+  -webkit-backdrop-filter: var(--blur-heavy);
+  border: 1px solid rgba(212, 168, 67, 0.2);
+  border-radius: 20px;
+}
+
+/* ===== SCREENS ===== */
+.screen { display: none; position: relative; z-index: 1; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ===== LANDING ===== */
+#screen-landing {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  min-height: 100vh;
+}
+
+.landing-inner {
+  max-width: 520px;
+  width: 100%;
+  animation: fadeUp 1.2s ease forwards;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.landing-sigil {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 2.5rem;
+  position: relative;
+}
+
+.sigil-ring {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgba(212,168,67,0.3);
+  position: absolute;
+  inset: 0;
+  animation: sigilSpin 30s linear infinite;
+}
+
+.sigil-ring-2 {
+  width: 80%;
+  height: 80%;
+  top: 10%; left: 10%;
+  border-radius: 50%;
+  border: 1px solid rgba(212,168,67,0.15);
+  position: absolute;
+  animation: sigilSpin 20s linear infinite reverse;
+}
+
+.sigil-core {
+  position: absolute;
+  inset: 20%;
+  background: radial-gradient(circle at 40% 35%, rgba(212,168,67,0.3), rgba(27,89,83,0.6), rgba(1,14,14,0.9));
+  border-radius: 50%;
+  box-shadow: 0 0 30px rgba(212,168,67,0.2), inset 0 0 20px rgba(27,89,83,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  animation: corePulse 4s ease-in-out infinite;
+}
+
+@keyframes sigilSpin { to { transform: rotate(360deg); } }
+@keyframes corePulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(212,168,67,0.2), inset 0 0 20px rgba(27,89,83,0.5); }
+  50% { box-shadow: 0 0 60px rgba(212,168,67,0.4), inset 0 0 30px rgba(78,42,79,0.7); }
+}
+
+.eyebrow {
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 0.65rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.8rem;
+  opacity: 0.8;
+}
+
+.landing-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.1;
+  margin-bottom: 0.4rem;
+  letter-spacing: -0.01em;
+}
+
+.landing-title em {
+  font-style: italic;
+  color: var(--gold-light);
+}
+
+.landing-sub {
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 2.5rem;
+}
+
+.landing-desc {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: rgba(255,245,235,0.6);
+  line-height: 1.9;
+  margin-bottom: 3rem;
+}
+
+/* Stats */
+.stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 2.5rem;
+}
+
+.stat-block {
+  padding: 1.2rem 2rem;
+  border-right: 1px solid rgba(212,168,67,0.1);
+  text-align: center;
+}
+.stat-block:last-child { border-right: none; }
+
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+
+.stat-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Gold line divider */
+.gold-line {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto 2.5rem;
+}
+
+/* ===== BUTTONS ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: 'Jost', sans-serif;
+  font-weight: 400;
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  border-radius: 50px;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.05);
+  opacity: 0;
+  transition: opacity 0.3s;
+  border-radius: inherit;
+}
+
+.btn:hover::before { opacity: 1; }
+
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold), var(--gold-light));
+  color: var(--obsidian);
+  padding: 1rem 2.8rem;
+  box-shadow: 0 4px 25px rgba(212,168,67,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+  font-weight: 500;
+}
+
+.btn-gold:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 40px rgba(212,168,67,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.btn-glass {
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  padding: 0.75rem 1.8rem;
+}
+
+.btn-glass:hover {
+  border-color: var(--glass-border-hover);
+  transform: translateY(-2px);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid rgba(212,168,67,0.2);
+  padding: 0.6rem 1.4rem;
+  font-size: 0.65rem;
+}
+
+.btn-ghost:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* ===== WEEK MAP ===== */
+#screen-map {
+  padding: 2rem;
+  max-width: 960px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 0 2.5rem;
+}
+
+.map-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--text);
+}
+
+.map-title span {
+  color: var(--gold);
+  font-style: italic;
+}
+
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.week-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 1.6rem;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.34, 1.2, 0.64, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.week-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212,168,67,0.4), transparent);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.week-card:hover::before { opacity: 1; }
+
+.week-card:hover {
+  background: var(--glass-bg-hover);
+  border-color: rgba(212,168,67,0.3);
+  transform: translateY(-5px);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 30px rgba(212,168,67,0.08);
+}
+
+.week-card.completed {
+  border-color: rgba(212,168,67,0.25);
+  background: rgba(27,89,83,0.1);
+}
+
+.week-card.completed::after {
+  content: '✦';
+  position: absolute;
+  top: 1.2rem; right: 1.2rem;
+  color: var(--gold);
+  font-size: 0.8rem;
+  text-shadow: 0 0 10px rgba(212,168,67,0.5);
+}
+
+.week-card.locked {
+  opacity: 0.35;
+  cursor: not-allowed;
+  filter: grayscale(30%);
+}
+.week-card.locked:hover { transform: none; box-shadow: none; background: var(--glass-bg); border-color: var(--glass-border); }
+
+.week-num {
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 0.6rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+  opacity: 0.7;
+}
+
+.week-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 0.4rem;
+  line-height: 1.3;
+}
+
+.week-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 1.2rem;
+  font-weight: 300;
+}
+
+.week-bar {
+  height: 1px;
+  background: rgba(212,168,67,0.1);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.week-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+  transition: width 0.6s ease;
+  box-shadow: 0 0 6px rgba(212,168,67,0.4);
+}
+
+/* ===== WEEK DETAIL ===== */
+#screen-week {
+  max-width: 760px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 2rem;
+}
+
+.week-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 0 0;
+  margin-bottom: 3rem;
+}
+
+.week-counter {
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 0.6rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.week-hero {
+  text-align: center;
+  padding: 3.5rem 1rem 3rem;
+  position: relative;
+}
+
+.week-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, transparent, var(--gold));
+}
+
+.hero-eyebrow {
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 0.6rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 400;
+  color: var(--text);
+  margin-bottom: 1.2rem;
+  line-height: 1.15;
+}
+
+.hero-theme {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: rgba(255,245,235,0.5);
+  line-height: 1.8;
+  max-width: 500px;
+  margin: 0 auto 2rem;
+}
+
+.hero-gold-line {
+  width: 80px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 0 auto;
+}
+
+/* Affirmation */
+.affirmation {
+  background: rgba(27,89,83,0.1);
+  border: 1px solid rgba(212,168,67,0.2);
+  border-radius: 12px;
+  padding: 1.8rem 2rem;
+  text-align: center;
+  margin: 2rem 0;
+  position: relative;
+}
+
+.affirmation::before {
+  content: '"';
+  position: absolute;
+  top: -0.5rem; left: 1.5rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 5rem;
+  color: rgba(212,168,67,0.1);
+  line-height: 1;
+}
+
+.affirmation-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: rgba(255,245,235,0.8);
+  line-height: 1.7;
+}
+
+.affirmation-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-top: 0.8rem;
+  opacity: 0.6;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid rgba(212,168,67,0.1);
+  margin-bottom: 2.5rem;
+  overflow-x: auto;
+  gap: 0;
+}
+
+.tab {
+  padding: 0.9rem 1.6rem;
+  font-family: 'Jost', sans-serif;
+  font-weight: 400;
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.25s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  white-space: nowrap;
+}
+
+.tab:hover { color: rgba(255,245,235,0.7); }
+.tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeUp 0.4s ease; }
+
+/* Teaching */
+.teaching-block { margin-bottom: 2.5rem; }
+
+.teaching-label {
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  font-size: 0.6rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  opacity: 0.8;
+}
+
+.teaching-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(212,168,67,0.3), transparent);
+}
+
+.teaching-body {
+  font-family: 'Playfair Display', serif;
+  font-size: 1rem;
+  color: rgba(255,245,235,0.7);
+  line-height: 1.95;
+}
+
+.teaching-body p { margin-bottom: 1.2rem; }
+
+.principle-list { list-style: none; margin: 1.2rem 0; }
+.principle-list li {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 0.8rem;
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem;
+  color: rgba(255,245,235,0.65);
+  line-height: 1.6;
+}
+.principle-list li::before {
+  content: '◆';
+  color: var(--gold);
+  font-size: 0.45rem;
+  flex-shrink: 0;
+  margin-top: 0.5rem;
+  opacity: 0.7;
+}
+
+.divider-ornament {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 2rem 0;
+  color: rgba(212,168,67,0.3);
+  font-size: 0.6rem;
+  letter-spacing: 0.4em;
+}
+.divider-ornament::before, .divider-ornament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212,168,67,0.15), transparent);
+}
+
+/* Exercise Cards */
+.exercise-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 1.2rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.exercise-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212,168,67,0.3), transparent);
+}
+
+.exercise-card:focus-within {
+  border-color: rgba(212,168,67,0.25);
+}
+
+.exercise-type {
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  font-size: 0.58rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+  opacity: 0.7;
+}
+
+.exercise-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.15rem;
+  color: var(--text);
+  margin-bottom: 0.8rem;
+  font-weight: 400;
+}
+
+.exercise-body {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem;
+  color: rgba(255,245,235,0.6);
+  line-height: 1.85;
+  margin-bottom: 1.4rem;
+}
+
+/* Journal */
+.journal-label {
+  font-family: 'Jost', sans-serif;
+  font-size: 0.58rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.5;
+  margin-bottom: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.journal-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(212,168,67,0.1);
+}
+
+.journal-area {
+  width: 100%;
+  background: rgba(1,14,14,0.6);
+  border: 1px solid rgba(212,168,67,0.1);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  color: rgba(255,245,235,0.8);
+  font-family: 'Playfair Display', serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.8;
+  resize: vertical;
+  min-height: 110px;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.journal-area:focus {
+  outline: none;
+  border-color: rgba(212,168,67,0.3);
+  box-shadow: 0 0 20px rgba(212,168,67,0.06);
+}
+
+.journal-area::placeholder {
+  color: rgba(255,245,235,0.2);
+  font-style: italic;
+}
+
+.save-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.7rem;
+}
+
+.saved-flash {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+/* Question items */
+.question-item { margin-bottom: 1.2rem; }
+
+.question-text {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: rgba(212,168,67,0.7);
+  margin-bottom: 0.4rem;
+  line-height: 1.5;
+}
+
+/* Rating stars */
+.rating-row { display: flex; gap: 0.4rem; align-items: center; margin: 0.4rem 0 1rem; }
+.rating-star {
+  font-size: 1.3rem;
+  cursor: pointer;
+  color: rgba(212,168,67,0.15);
+  transition: all 0.2s;
+}
+.rating-star:hover, .rating-star.active { color: var(--gold); text-shadow: 0 0 8px rgba(212,168,67,0.4); }
+.rating-hint { font-size: 0.65rem; color: var(--text-muted); margin-left: 0.5rem; }
+
+/* Timer */
+.timer-wrap {
+  background: rgba(1,14,14,0.5);
+  border: 1px solid rgba(212,168,67,0.1);
+  border-radius: 14px;
+  padding: 2rem;
+  text-align: center;
+  margin: 1.5rem 0;
+}
+
+.timer-label-top {
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: 0.6rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.5;
+  margin-bottom: 1.5rem;
+}
+
+.timer-ring-wrap {
+  width: 150px;
+  height: 150px;
+  margin: 0 auto 1.5rem;
+  position: relative;
+}
+
+.timer-svg { transform: rotate(-90deg); }
+.timer-track { fill: none; stroke: rgba(212,168,67,0.08); stroke-width: 2; }
+.timer-progress { fill: none; stroke: url(#timerGrad); stroke-width: 2; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+
+.timer-display {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  color: rgba(255,245,235,0.8);
+  letter-spacing: 0.05em;
+}
+
+.timer-controls { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+
+.timer-select {
+  background: rgba(1,14,14,0.6);
+  border: 1px solid rgba(212,168,67,0.15);
+  color: rgba(255,245,235,0.6);
+  padding: 0.5rem 1rem;
+  border-radius: 50px;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+/* Chakras */
+.chakra-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+}
+
+.chakra-card {
+  background: rgba(1,14,14,0.4);
+  border: 1px solid rgba(212,168,67,0.08);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.chakra-card:hover {
+  border-color: rgba(212,168,67,0.2);
+  transform: translateY(-3px);
+  background: rgba(45,30,47,0.5);
+}
+
+.chakra-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  margin: 0 auto 0.5rem;
+}
+
+.chakra-name {
+  font-family: 'Jost', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: rgba(255,245,235,0.7);
+  margin-bottom: 0.2rem;
+}
+
+.chakra-loc { font-size: 0.6rem; color: var(--text-muted); }
+
+.chakra-detail {
+  display: none;
+  background: rgba(1,14,14,0.7);
+  backdrop-filter: var(--blur);
+  border: 1px solid rgba(212,168,67,0.15);
+  border-radius: 14px;
+  padding: 1.5rem;
+  margin-top: 1rem;
+  animation: fadeUp 0.3s ease;
+}
+.chakra-detail.show { display: block; }
+
+/* Drawing canvas */
+.canvas-wrap {
+  background: rgba(1,14,14,0.6);
+  border: 1px solid rgba(212,168,67,0.1);
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  margin: 1rem 0;
+}
+
+#rv-canvas {
+  border-radius: 8px;
+  cursor: crosshair;
+  touch-action: none;
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  background: rgba(1,14,14,0.4);
+}
+
+.canvas-tools {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  margin-top: 0.8rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.swatch {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.swatch:hover, .swatch.active { border-color: rgba(255,255,255,0.6); transform: scale(1.2); }
+
+/* Sensitivity slider */
+.sens-item { margin-bottom: 1.5rem; }
+.sens-label {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.9rem;
+  color: rgba(255,245,235,0.65);
+  margin-bottom: 0.5rem;
+}
+
+.sens-slider {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #1B5953, var(--gold));
+  outline: none;
+  margin: 0.8rem 0 0.4rem;
+}
+.sens-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(212,168,67,0.5);
+  cursor: pointer;
+}
+
+.sens-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+/* Progress tab */
+.progress-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.progress-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(1,14,14,0.4);
+  border: 1px solid rgba(212,168,67,0.08);
+  border-radius: 10px;
+  padding: 0.9rem 1.2rem;
+  transition: border-color 0.3s;
+}
+
+.progress-item:has(.check.done) { border-color: rgba(212,168,67,0.2); }
+
+.progress-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.9rem;
+  color: rgba(255,245,235,0.65);
+  line-height: 1.4;
+}
+
+.check {
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(212,168,67,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  flex-shrink: 0;
+  font-size: 0.7rem;
+  color: transparent;
+}
+
+.check:hover { border-color: rgba(212,168,67,0.5); }
+.check.done {
+  background: linear-gradient(135deg, var(--gold-dim), var(--gold));
+  border-color: transparent;
+  color: var(--obsidian);
+  box-shadow: 0 0 12px rgba(212,168,67,0.3);
+}
+
+.complete-section {
+  text-align: center;
+  padding: 2.5rem 0 1rem;
+  border-top: 1px solid rgba(212,168,67,0.08);
+  margin-top: 2rem;
+}
+
+.complete-badge {
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  font-size: 0.65rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* Bottom nav */
+.bottom-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 0 1rem;
+  margin-top: 2rem;
+  border-top: 1px solid rgba(212,168,67,0.08);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: rgba(45,30,47,0.9);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(212,168,67,0.25);
+  color: rgba(255,245,235,0.9);
+  padding: 0.9rem 2rem;
+  border-radius: 50px;
+  font-family: 'Jost', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  z-index: 1000;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 600px) {
+  .week-grid { grid-template-columns: 1fr; }
+  .stats-row { gap: 0; }
+  .stat-block { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer">
+  <div class="bg-gradient"></div>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="stars" id="stars"></div>
+  <div class="noise"></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a07e30"/>
+      <stop offset="100%" stop-color="#f0c870"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- LANDING -->
+<div class="screen active" id="screen-landing">
+  <div class="landing-inner">
+    <div class="landing-sigil">
+      <div class="sigil-ring"></div>
+      <div class="sigil-ring-2"></div>
+      <div class="sigil-core">✦</div>
+    </div>
+
+    <div class="eyebrow">A Twelve-Week Journey</div>
+    <div class="landing-title">The <em>Psychic</em><br>Portal</div>
+    <div class="landing-sub">Reawaken the voice of your soul</div>
+
+    <div class="gold-line"></div>
+
+    <div id="landing-new">
+      <p class="landing-desc">Develop your intuition, expand your awareness, and discover your innate psychic gifts through guided weekly practices.</p>
+      <button class="btn btn-gold" onclick="startJourney()">Begin the Journey</button>
+    </div>
+
+    <div id="landing-returning" style="display:none">
+      <div class="stats-row glass" style="border-radius:12px;margin-bottom:2.5rem">
+        <div class="stat-block">
+          <div class="stat-num" id="stat-weeks">0</div>
+          <div class="stat-label">Weeks Complete</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num" id="stat-exercises">0</div>
+          <div class="stat-label">Entries Made</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-num" id="stat-days">0</div>
+          <div class="stat-label">Days Active</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="showMap()">Continue Journey</button>
+        <button class="btn btn-ghost" onclick="resetProgress()">Start Over</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div class="screen" id="screen-map">
+  <div class="map-header">
+    <div class="map-title">Your <span>Journey</span></div>
+    <button class="btn btn-ghost" onclick="showScreen('screen-landing')">← Home</button>
+  </div>
+  <div class="week-grid" id="week-grid"></div>
+</div>
+
+<!-- WEEK -->
+<div class="screen" id="screen-week">
+  <div id="week-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WEEKS = [
+  {
+    number: 1,
+    name: "Getting Ready",
+    subtitle: "Building the Foundation",
+    theme: "Every great journey begins with preparation. This week you establish the essential practices that will carry you through the entire pathway: daily meditation and your psychic journal.",
+    teachings: [
+      {
+        title: "What Is the Psychic Pathway?",
+        body: `<p>The psychic pathway is the pathway of learning how to express our highest degree of creativity and love in this lifetime. It is the pathway of living life receptive to spiritual assistance and conscious of all the planes of energy we share.</p>
+        <p>Psychic development means training your awareness to expand and receive more information — from others, from higher planes, and from the divine. It is the art of evolving your physical body into a highly sophisticated receiver of vibrations.</p>
+        <p>If you walk the psychic pathway, you look at life differently. You know that you will be helped with each experience you face, however difficult. It is the pathway of trust and belief.</p>`
+      },
+      {
+        title: "The Basic Principles",
+        body: `<ul class="principle-list">
+          <li>Psychic gifts are gifts of the soul.</li>
+          <li>We are all souls; therefore we all have psychic gifts.</li>
+          <li>The development of our psychic gifts is our birthright.</li>
+          <li>Psychic gifts are messages from a divine source, directing us toward our highest creative expression.</li>
+          <li>The development of psychic gifts is not selfish — they benefit us all.</li>
+          <li>Psychic gifts bring light and healing to everyone around us.</li>
+          <li>The psychic pathway is born in love and results in understanding.</li>
+          <li>The psychic pathway is gentle, powerful, and always noncoercive.</li>
+          <li>It does not flatter the ego — it supports the soul's true essence.</li>
+          <li>Exercising psychic gifts is fun.</li>
+        </ul>`
+      },
+      {
+        title: "How to Meditate",
+        body: `<p>Meditation is the cornerstone of psychic development. Choose a consistent time each day — morning or evening. Find a quiet place where you won't be disturbed for at least 20 minutes.</p>
+        <p>Sit comfortably, close your eyes, and focus on your breath. If thoughts arise, observe them without judgment and return to your breath. Baroque music (Bach, Handel, Vivaldi) is particularly calming to the mind if you prefer sound.</p>
+        <p>The goal is not to receive specific guidance — it is to recharge, to remember you are a spiritual being, and to rest your emotions and mind. After a week of daily meditation, you'll begin to notice your awareness sharpening dramatically.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Daily Practice",
+        title: "Morning Meditation",
+        body: "Commit to 20 minutes of silent meditation each morning this week. Use the timer below. Afterward, notice what thoughts, feelings, or impressions arose.",
+        hasTimer: true,
+        journalPrompt: "What arose during your meditation today? Any images, feelings, or impressions — however subtle?"
+      },
+      {
+        type: "Reflection",
+        title: "Your Psychic History",
+        body: "Explore your relationship with intuition. Answer these questions as honestly as you can — don't overthink.",
+        questions: [
+          "What does being psychic mean to you?",
+          "Was your mother psychic or intuitive? Your father?",
+          "Could you openly discuss intuitive feelings in your home growing up?",
+          "List your fears and negative beliefs about psychics:",
+          "What keeps you from trusting your intuition?",
+          "Where in your life would you most apply psychic ability?"
+        ]
+      },
+      {
+        type: "Awareness Practice",
+        title: "Psychic Awareness Survey",
+        body: "Rate yourself on this scale to see how psychically aware you already are:",
+        hasRating: true,
+        ratings: [
+          "I am aware of how others feel when I'm with them",
+          "When I meet someone new, I form accurate impressions quickly",
+          "I can tell when someone is lying",
+          "I sense when someone is manipulating me",
+          "I make decisions easily by listening to my gut",
+          "I have had experiences I couldn't explain logically",
+          "I sometimes know who is calling before I answer",
+          "I've had accurate premonitions or déjà vu"
+        ]
+      }
+    ],
+    progress: [
+      "Meditated for at least 15 minutes today",
+      "Made an entry in my psychic journal",
+      "Completed the Psychic Awareness Survey",
+      "Answered the Psychic History questions",
+      "Noticed at least one intuitive impulse today"
+    ],
+    affirmation: "I am a soul. I am open and receptive to the guidance of my Higher Self."
+  },
+  {
+    number: 2,
+    name: "Clearing the Path",
+    subtitle: "Releasing What Blocks You",
+    theme: "If psychic development is natural, why aren't more people psychic? Simply put: we are blocked. This week we identify and begin dissolving the barriers from our past.",
+    teachings: [
+      {
+        title: "The Religious Training Block",
+        body: `<p>The most unconsciously pervasive block from the past is religious conditioning. Many of us have been raised to believe that psychic ability is dangerous, wrong, or even evil. At its most toxic, we're taught it's the work of darkness.</p>
+        <p>In its subtler form, we're taught that the autonomy psychic abilities confer is somehow immoral. This creates deep shame and secrecy around our most natural gifts. Conclusions drawn as a child will not necessarily serve you as an adult, especially if based on shame, guilt, or a need for control.</p>
+        <p>Intuition is the loving voice of God operating in your heart. A person evolves and matures spiritually to become self-regulating rather than regulated by outside authorities.</p>`
+      },
+      {
+        title: "The Ugly Duckling Block",
+        body: `<p>Many psychically sensitive people feel "different" because their feelings often differ from the general consensus — and prove to be accurate. This isn't comfortable for you, and it's often not comfortable for others.</p>
+        <p>Until you accept your psychic abilities, realizing they are in your best interest, you may feel burdened by being different. You are not so much different as you are more <em>awake</em>.</p>
+        <p>Being psychic has far-reaching and deeply gratifying rewards, but it does carry special challenges. The world is full of dominant and passive people. But there is another group — small but growing — that is balanced. They seek neither to control nor to be taken care of. They are directed by creativity, work with love, and manipulate no one. To be psychic puts you in that group.</p>`
+      },
+      {
+        title: "Blocks in the Present",
+        body: `<p>Beyond past conditioning, there are daily blocks: fear of what others will think, trying to please everyone, giving away your personal power, and letting others define your reality.</p>
+        <p>Psychic development requires a commitment on your part. When you begin to use your intuition, you begin to exercise your personal power — and some people around you may resist this. Doubt goes with the territory. It is the watchdog against arrogance.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Inner Work",
+        title: "Identifying Your Blocks",
+        body: "Reflect deeply on what has held you back from trusting your intuitive gifts. Be honest and compassionate with yourself.",
+        questions: [
+          "What religious or cultural beliefs did you absorb about psychics or intuition?",
+          "Do you still carry these beliefs, or have they evolved?",
+          "When you share an intuitive feeling, how do people typically respond?",
+          "Who in your life supports your psychic development? Who doesn't?",
+          "Have you ever been punished, ridiculed, or dismissed for being 'too sensitive'?",
+          "What would change in your life if you fully trusted your intuition?"
+        ]
+      },
+      {
+        type: "Meditation",
+        title: "The Light Clearing",
+        body: "Use this guided meditation to begin dissolving old blocks. Sit quietly and use the timer. As you breathe, imagine a warm golden light entering the top of your head with each inhale — dissolving any resistance, fear, or old conditioning. With each exhale, release what no longer serves your spiritual growth.",
+        hasTimer: true,
+        journalPrompt: "What did you feel during the clearing meditation? What images or emotions arose? What felt like it shifted?"
+      },
+      {
+        type: "Journaling",
+        title: "Letter to Your Past Self",
+        body: "Write a compassionate letter to the version of you who first learned to hide or distrust your psychic gifts. What would you want them to know?",
+        journalPrompt: "Dear younger me..."
+      }
+    ],
+    progress: [
+      "Identified my primary psychic block",
+      "Completed the Clearing Meditation",
+      "Wrote in my psychic journal",
+      "Meditated for at least 15 minutes",
+      "Noticed one moment where I second-guessed my intuition"
+    ],
+    affirmation: "I release all fear about my psychic gifts. My intuition is safe, loving, and trustworthy."
+  },
+  {
+    number: 3,
+    name: "Tying Up Loose Ends",
+    subtitle: "Clearing the Present",
+    theme: "Having cleared the past, we now look at where we find ourselves today. Chaos and disorganization in our outer world is one of the most concrete blocks to psychic perception.",
+    teachings: [
+      {
+        title: "The Disorganization Block",
+        body: `<p>The most concrete block to a person's intuition is a disorganized life. Intuition — or psychic ability — is the ability to perceive <em>subtle</em> information. When your physical environment is chaotic, your mind is also chaotic, and subtle impressions simply cannot be perceived over the noise.</p>
+        <p>Think of it as trying to hear a whisper in a room full of shouting. The psychic voice is quiet. The voice of fear, obligation, chaos, and distraction is loud.</p>
+        <p>This week, you clean house — literally and energetically. You will be surprised at how much clearing your physical space clears your psychic receptivity.</p>`
+      },
+      {
+        title: "Energetic Clutter",
+        body: `<p>Beyond physical clutter, there is energetic clutter: unfinished conversations, broken promises, unresolved conflicts, people you've been avoiding, tasks you've been postponing. Each one is a drain on your psychic energy.</p>
+        <p>Every incomplete thing takes a small piece of your awareness to hold — like keeping too many browser tabs open. Closing these loops frees up enormous amounts of energy for psychic receptivity.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Physical Practice",
+        title: "Sacred Space Clearing",
+        body: "Choose one room or area of your home to deeply clear and organize this week. As you clean, set the intention that you are creating a sacred space for your spiritual development. Notice what feels different energetically when it is done.",
+        questions: [
+          "What physical space in your life feels most chaotic or cluttered?",
+          "What area of your home could become a dedicated meditation space?",
+          "After clearing a space, how does the energy in the room feel different?"
+        ]
+      },
+      {
+        type: "Inner Work",
+        title: "Completing Incomplete Things",
+        body: "Make a list of unfinished business in your life — conversations, promises, tasks, relationships. Then choose one item from the list to complete this week.",
+        journalPrompt: "My list of incomplete things:\n\nThe one I will complete this week:\n\nWhat completing it means to me:"
+      },
+      {
+        type: "Meditation",
+        title: "Stillness Practice",
+        body: "This meditation focuses on cultivating the quality of stillness — the fertile ground from which psychic perception grows. Simply sit and become as still as possible, inside and out.",
+        hasTimer: true,
+        journalPrompt: "During stillness, what arose? What thoughts kept pulling for attention? What did the silence feel like?"
+      }
+    ],
+    progress: [
+      "Cleared and organized a physical space",
+      "Made my list of incomplete things",
+      "Completed at least one incomplete thing",
+      "Daily meditation maintained",
+      "Wrote in psychic journal"
+    ],
+    affirmation: "I create order and peace in my environment. My clear space reflects my clear mind."
+  },
+  {
+    number: 4,
+    name: "Traveling Lightly",
+    subtitle: "The Art of Letting Go",
+    theme: "Overcoming blocks requires a decision. This week we focus on forgiveness, acceptance, and releasing the emotional weight that clouds psychic perception.",
+    teachings: [
+      {
+        title: "Facing the Music",
+        body: `<p>Living a life that is psychically directed and free of illusion requires a commitment to let go of negative, sabotaging, and spiritually immature feelings — feelings of wanting someone else to take care of you, validate you, or carry your responsibilities.</p>
+        <p>In order to make the music, we have to face the music: ultimately you must accept that your well-being, your progress in life, will come from <em>you</em>. You must learn to see your true nature and embrace the inner guidance of your Higher Self over the word and opinion of others.</p>`
+      },
+      {
+        title: "Forgiving and Accepting",
+        body: `<p>Forgiveness is not condoning what happened. It is releasing the energetic hook that keeps you bound to the past. Every person you resent takes a piece of your psychic energy to maintain. Forgiveness returns that energy to you.</p>
+        <p>The more you are willing to see the truth in yourself, the more you'll see it in the world around you. We are all basically the same — looking for love and trying to stop pain. See that truth, and the truth will set you free.</p>`
+      },
+      {
+        title: "Seeing Through Illusion",
+        body: `<p>If you want to develop psychic ability — the gift of seeing through illusion and seeing truth — you must give up interpreting everything from a purely emotional point of view. Not everything in your life happens to you, or even at you. Sometimes you are just passing through someone else's drama.</p>
+        <p>As Sonia teaches: "It's not my movie." In some circumstances you are a bit player, not the lead. In some you are just the audience.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Forgiveness Practice",
+        title: "The Forgiveness List",
+        body: "Write a list of people (including yourself) you are holding resentment toward. For each, practice the intention of release. You don't need to tell them — this is for you.",
+        questions: [
+          "Who are you holding resentment toward?",
+          "What are you waiting for them to do before you forgive?",
+          "How does carrying this resentment affect your daily life and energy?",
+          "What would become possible for you if you released this completely?"
+        ]
+      },
+      {
+        type: "Visualization",
+        title: "Traveling Light Meditation",
+        body: "In this meditation, imagine yourself as a traveler. You are carrying a heavy pack. With each breath, you remove items from the pack — resentments, worries, expectations, old identities — and set them gently on the ground. Notice how you feel as the pack becomes lighter.",
+        hasTimer: true,
+        journalPrompt: "What did you put down in the meditation? What felt hardest to release? What surprised you?"
+      },
+      {
+        type: "Daily Practice",
+        title: "The 'Not My Movie' Practice",
+        body: "This week, whenever you feel emotionally reactive to a situation, pause and ask: 'Is this my movie, or am I just a bit player here?' Record one instance per day.",
+        journalPrompt: "Today's 'not my movie' moment:\n\nWhat I noticed when I stepped back:\n\nHow this changed my response:"
+      }
+    ],
+    progress: [
+      "Wrote my forgiveness list",
+      "Did the Traveling Light meditation",
+      "Practiced the 'Not My Movie' exercise",
+      "Daily meditation",
+      "Psychic journal entry made"
+    ],
+    affirmation: "I travel lightly. I release all that is not mine to carry. I am free."
+  },
+  {
+    number: 5,
+    name: "Discovering New Territory",
+    subtitle: "Sensing Others' Energy",
+    theme: "With the foundation laid and the path cleared, we now begin the active psychic work — learning to become aware of the energy fields of those around you.",
+    teachings: [
+      {
+        title: "Becoming Aware of Others' Energy",
+        body: `<p>Every person radiates an energy field — a vibration that communicates far more information than words alone. You have been sensing this all your life, often interpreting it as a "feeling" or "vibe" about someone. This week we make that process conscious.</p>
+        <p>When you walk into a room, you immediately pick up on the collective energy. When someone is lying to you, you feel it before your mind processes it. When a friend is in distress even across a distance, you sense it. This is not imagination — this is your natural psychic faculty at work.</p>`
+      },
+      {
+        title: "Grounding",
+        body: `<p>Before working with others' energy, you must be grounded in your own. Grounding means being connected to your physical body and to the earth — having a stable "home base" from which to venture out psychically.</p>
+        <p>An ungrounded psychic is like a boat without an anchor — easily swept away by the currents of others' emotions and thought forms. When you are grounded, you can sense others' energy clearly without being overwhelmed by it.</p>
+        <p>Grounding techniques: walk barefoot on earth, hold crystals (smoky quartz and black tourmaline are particularly grounding), eat root vegetables, do physical exercise, and practice the visualization of roots extending from your feet deep into the earth.</p>`
+      },
+      {
+        title: "Crystals and Grounding Materials",
+        body: `<p>Certain physical objects can assist psychic development by their vibrational properties. Crystals that support psychic work include: amethyst (intuition), clear quartz (clarity and amplification), lapis lazuli (psychic vision), and moonstone (feminine intuition).</p>
+        <p>For grounding: black tourmaline, smoky quartz, obsidian, and hematite are particularly effective.</p>
+        <p>You don't need crystals to develop psychically — but many people find them helpful anchors and tools.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Sensing Practice",
+        title: "Energy Reading Exercise",
+        body: "Practice this with a willing partner or even a photograph. Sit quietly, center yourself, and allow yourself to 'feel into' the other person's energy. Don't analyze — just notice. What color comes to mind? What sensation? What word or image?",
+        questions: [
+          "With a person in mind: what color or sensation do you sense around them?",
+          "What emotion or quality seems to radiate from them?",
+          "Does the energy feel warm, cool, expansive, contracted, smooth, or rough?",
+          "After the reading, check your impressions: what was accurate?"
+        ]
+      },
+      {
+        type: "Body Practice",
+        title: "Grounding Meditation",
+        body: "Sit with your feet flat on the floor. Close your eyes and breathe deeply. Visualize roots extending from the soles of your feet deep into the earth — through the floor, through the foundations, deep into warm, stable earth. Feel yourself anchored, secure, connected.",
+        hasTimer: true,
+        journalPrompt: "How did grounding feel? What sensations arose in your body? Did you feel a difference before and after?"
+      },
+      {
+        type: "Remote Viewing",
+        title: "Psychic Sketch Practice",
+        body: "Choose a location you've never visited. Close your eyes for 5 minutes and simply allow impressions to come — shapes, colors, textures, sensations. Then sketch what you perceived below:",
+        hasDrawing: true,
+        journalPrompt: "Describe your impressions from the sketch session:"
+      }
+    ],
+    progress: [
+      "Practiced energy reading with someone",
+      "Did the grounding meditation",
+      "Completed psychic sketch exercise",
+      "Daily meditation",
+      "Psychic journal entry"
+    ],
+    affirmation: "I am grounded, centered, and fully present. I sense energy clearly and with love."
+  },
+  {
+    number: 6,
+    name: "Checking the Weather",
+    subtitle: "Learning to See Auras",
+    theme: "The aura is the electromagnetic energy field that surrounds every living thing. This week we learn to perceive and interpret these luminous fields that tell us so much about a person's state of being.",
+    teachings: [
+      {
+        title: "What Is the Aura?",
+        body: `<p>The aura is the energetic body that surrounds and interpenetrates the physical body. It is generated by the electrical activity of the nervous system, the emotional body, the mental body, and the spiritual body working together.</p>
+        <p>Many people throughout history have perceived auras — artists have depicted them as halos around saints and holy figures. Kirlian photography has captured energy fields around living organisms. Scientists at institutions like Princeton have studied bioelectric fields for decades.</p>
+        <p>The aura has multiple layers, each corresponding to a different level of being: the physical-etheric layer (closest to the body), the emotional layer, the mental layer, and the spiritual layers beyond.</p>`
+      },
+      {
+        title: "Reading Aura Colors",
+        body: `<p>Aura colors carry specific meanings that you will learn to interpret intuitively over time. Some general associations:</p>
+        <ul class="principle-list">
+          <li><strong>Red:</strong> Vitality, passion, physical energy, sometimes stress or anger</li>
+          <li><strong>Orange:</strong> Creativity, enthusiasm, social warmth, ambition</li>
+          <li><strong>Yellow:</strong> Intellect, clarity, optimism, mental activity</li>
+          <li><strong>Green:</strong> Healing, growth, compassion, balance</li>
+          <li><strong>Blue:</strong> Communication, calm, spiritual depth, truth</li>
+          <li><strong>Indigo/Violet:</strong> Psychic ability, intuition, spiritual gifts</li>
+          <li><strong>White/Gold:</strong> High spiritual vibration, enlightenment</li>
+        </ul>`
+      },
+      {
+        title: "Stormy Weather",
+        body: `<p>Just as the weather can be sunny, overcast, or stormy, so can a person's aura. You can learn to "check the weather" before you engage with someone — sensing their current energetic state to know how best to approach them.</p>
+        <p>This is not about judgment — it is about compassionate awareness. An aura that appears dark, murky, or contracted usually indicates someone in pain, under stress, or energetically depleted. An aura that is bright, clear, and expansive indicates vitality and well-being.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Perception Practice",
+        title: "Aura Seeing Exercise",
+        body: "Look at the back of your hand against a light-colored wall in soft (not harsh) lighting. Relax your gaze — allow your eyes to go slightly unfocused, as if you're looking at one of those Magic Eye pictures. Breathe. Wait. Many people begin to perceive a subtle luminescence or coloring around the hand. Be patient — this is a new skill.",
+        questions: [
+          "What did you perceive around your hand (if anything)?",
+          "What colors, if any, seemed most prominent?",
+          "Try this with another person: what do you perceive around their head and shoulders?",
+          "How did the 'soft gaze' feel different from normal focused looking?"
+        ]
+      },
+      {
+        type: "Color Reading",
+        title: "Aura Color Intuition",
+        body: "Think of three people in your life. Without analyzing — what color do you immediately associate with each of them? Trust your first impression. Then reflect on what that color might mean about their energy.",
+        journalPrompt: "Person 1: _______ — Color: _______ — What this suggests:\n\nPerson 2: _______ — Color: _______ — What this suggests:\n\nPerson 3: _______ — Color: _______ — What this suggests:"
+      },
+      {
+        type: "Meditation",
+        title: "Sensing Your Own Aura",
+        body: "Rub your hands together vigorously for 30 seconds, then slowly pull them apart. Many people feel a subtle resistance, warmth, or tingling between the palms — this is your own bioelectric field. Use the timer for a meditation focusing on your own energetic presence.",
+        hasTimer: true,
+        journalPrompt: "What did you feel between your hands? During the meditation, what did you sense about your own energy field?"
+      }
+    ],
+    progress: [
+      "Practiced aura seeing exercise",
+      "Did the aura color intuition exercise",
+      "Sensed my own energy field",
+      "Daily meditation",
+      "Psychic journal entry"
+    ],
+    affirmation: "I see clearly. The luminous energy of life is visible to my awakened perception."
+  },
+  {
+    number: 7,
+    name: "Wheel Alignment",
+    subtitle: "Working with Your Chakras",
+    theme: "The chakras are the energy centers of the body — spinning wheels of light that receive, process, and transmit life force energy. When they are balanced and clear, psychic perception flows naturally.",
+    teachings: [
+      {
+        title: "The Seven Chakras",
+        body: `<p>The word chakra means "wheel" in Sanskrit. The major chakras are spinning vortices of energy located along the spine, from the base to the crown. Each governs specific physical, emotional, and spiritual functions.</p>
+        <p>When your chakras are balanced, energy flows freely through your system and psychic perception is natural and clear. When they are blocked, excessive, or deficient, the corresponding areas of life and psychic function are affected.</p>
+        <p>This week you learn to feel, assess, and begin to balance your own chakra system.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Learning",
+        title: "The Seven Chakras",
+        body: "Explore each chakra below. Tap or click to learn more:",
+        hasChakras: true
+      },
+      {
+        type: "Body Scan",
+        title: "Chakra Sensing Meditation",
+        body: "Lie down or sit comfortably. Beginning at the base of your spine, slowly move your awareness upward through each energy center. Spend a few breaths at each chakra. Notice: does this area feel open or constricted? Warm or cool? Active or quiet?",
+        hasTimer: true,
+        journalPrompt: "Moving through each chakra from base to crown — what did you notice?\n\nRoot: \nSacral: \nSolar Plexus: \nHeart: \nThroat: \nThird Eye: \nCrown:"
+      },
+      {
+        type: "Intuitive Reading",
+        title: "Chakra Self-Assessment",
+        body: "Rate how open or blocked each of your chakras feels right now, on a scale of 1 (very blocked) to 10 (wide open):",
+        hasSensitivity: true,
+        sensitivityItems: ["Root Chakra (Security, grounding)", "Sacral Chakra (Creativity, feeling)", "Solar Plexus (Personal power)", "Heart Chakra (Love, compassion)", "Throat Chakra (Expression, truth)", "Third Eye (Intuition, vision)", "Crown Chakra (Spiritual connection)"]
+      }
+    ],
+    progress: [
+      "Explored all seven chakras",
+      "Completed chakra sensing meditation",
+      "Did chakra self-assessment",
+      "Daily meditation",
+      "Psychic journal entry"
+    ],
+    affirmation: "My energy centers are clear, balanced, and radiant. Life force flows freely through me."
+  },
+  {
+    number: 8,
+    name: "Your Psychic Senses",
+    subtitle: "Clairvoyance, Clairaudience & More",
+    theme: "There are distinct channels through which psychic information arrives. This week you discover which of your psychic senses are naturally strongest — and begin developing them all.",
+    teachings: [
+      {
+        title: "The Psychic Senses",
+        body: `<p>Just as we have five physical senses, we have corresponding psychic senses. Most people have one or two that are naturally dominant:</p>
+        <ul class="principle-list">
+          <li><strong>Clairvoyance (Clear Seeing):</strong> Receiving psychic information as visual impressions, images, or visions</li>
+          <li><strong>Clairaudience (Clear Hearing):</strong> Receiving psychic information as sounds, words, or inner voice</li>
+          <li><strong>Clairsentience (Clear Feeling):</strong> Receiving psychic information as physical or emotional sensations in the body</li>
+          <li><strong>Claircognizance (Clear Knowing):</strong> Suddenly knowing something without knowing how you know it</li>
+          <li><strong>Clairalience (Clear Smelling):</strong> Receiving psychic information as scents with no physical source</li>
+        </ul>`
+      },
+      {
+        title: "Telepathy",
+        body: `<p>Telepathy is the direct transmission of thought or feeling between minds, without the use of physical senses or language. It is perhaps the most common psychic experience — the phone ringing just as you thought of someone, finishing someone's sentence, or sensing a distant loved one's distress.</p>
+        <p>Telepathy works best between people with strong emotional bonds, and in states of relaxed, open awareness — not in states of analytical concentration. Love is the greatest amplifier of telepathic connection.</p>`
+      },
+      {
+        title: "Precognition",
+        body: `<p>Precognition is the psychic perception of future events. It can arrive as dreams, sudden visions, a strong "sense" of what will happen, or a physical feeling in the body. Many people have experienced precognitive dreams or premonitions.</p>
+        <p>Precognitive information is most useful when it informs your choices and preparations — not when it creates fear. The future is a field of probability, not rigid destiny. Your psychic perceptions show you the most likely outcome based on current trajectories, not an inevitable fate.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Self-Discovery",
+        title: "Discover Your Dominant Psychic Sense",
+        body: "Answer these questions to discover how psychic information arrives most naturally for you:",
+        questions: [
+          "When you think of a close friend, do you see their face (clairvoyance), hear their voice (clairaudience), or feel their presence in your body (clairsentience)?",
+          "Do you remember dreams vividly with strong visual detail?",
+          "Do you often 'just know' things without being able to explain how?",
+          "Do you pick up on others' emotions strongly in your own body?",
+          "Have you heard an inner voice that gave you accurate guidance?",
+          "Have you ever sensed a scent that seemed to carry a message or presence?"
+        ]
+      },
+      {
+        type: "Practice",
+        title: "Telepathy Experiment",
+        body: "With a willing partner (or even thinking of someone close to you): close your eyes, breathe, and attempt to 'send' a simple image, color, or feeling to them. Then receive from them. Record what you sent and received, then compare notes.",
+        journalPrompt: "What I attempted to send:\n\nWhat I received:\n\nWhat my partner sent (to compare):\n\nAccuracy notes:"
+      },
+      {
+        type: "Dream Work",
+        title: "Dream Journal",
+        body: "Keep your journal beside your bed this week. The moment you wake, before getting up or checking your phone, write whatever you remember from your dreams. Dreams are a primary channel for psychic information.",
+        journalPrompt: "Last night's dream:\n\nEmotional tone of the dream:\n\nAny images or symbols that stand out:\n\nCould this be precognitive or symbolic?"
+      }
+    ],
+    progress: [
+      "Identified my dominant psychic sense",
+      "Attempted a telepathy exercise",
+      "Kept my dream journal",
+      "Daily meditation",
+      "Psychic journal entry"
+    ],
+    affirmation: "My psychic senses are open and clear. I receive divine guidance through every channel of my being."
+  },
+  {
+    number: 9,
+    name: "Traveling Companions",
+    subtitle: "Meeting Your Spirit Guides",
+    theme: "You are not on this journey alone. This week we open to the reality of spirit guides — the beings of light who have been assisting your soul's evolution throughout your life.",
+    teachings: [
+      {
+        title: "What Are Spirit Guides?",
+        body: `<p>Spirit guides are nonphysical beings — souls who have evolved beyond the physical plane — who assist, protect, teach, and love us throughout our lives. The belief in helping spirits is universal across human cultures and throughout recorded history.</p>
+        <p>You have a team of guides, each serving a different function. Some have been with you since birth; others join you for specific phases of your life. Some are ancestors; others are souls with whom you have deep spiritual connection across many lifetimes.</p>`
+      },
+      {
+        title: "Types of Guides",
+        body: `<ul class="principle-list">
+          <li><strong>Angels:</strong> Beings of pure light and love, whose primary purpose is protection and divine communication</li>
+          <li><strong>Runners:</strong> Guides who help with the practical and logistical aspects of daily life — think of them as celestial problem-solvers</li>
+          <li><strong>Helpers:</strong> Guides who provide emotional support, healing, and nurturing presence</li>
+          <li><strong>Teachers:</strong> Guides who help with your spiritual and intellectual development, often appearing in meditation as wise figures</li>
+          <li><strong>Masters:</strong> High-level guides who oversee your soul's overall evolution — often great beings from religious or wisdom traditions</li>
+          <li><strong>Joy Guides:</strong> Perhaps the most fun — playful guides who help you lighten up, laugh, and not take yourself too seriously</li>
+        </ul>`
+      },
+      {
+        title: "Making Contact",
+        body: `<p>Your guides communicate with you constantly — through synchronicities, sudden insights, the words of strangers that seem to speak directly to you, books falling off shelves, songs that come on at exactly the right moment, dreams, and the quiet inner voice that speaks when you are still.</p>
+        <p>To consciously connect, you must simply invite the connection. In meditation, clearly state your intention to connect with your guides. Then listen, feel, watch. The connection rarely comes as a dramatic vision — more often as a subtle warmth, a sense of presence, a thought that feels distinctly "not you," or a deep knowing.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Contact Meditation",
+        title: "Meeting Your Guide",
+        body: "This is a guided journey to meet your primary spirit guide. Sit comfortably and use the timer. In your meditation: imagine yourself in a beautiful natural setting — a meadow, forest, or beach. You know a being of pure love and wisdom is coming to meet you. Allow whatever arises. Don't force — just receive.",
+        hasTimer: true,
+        journalPrompt: "Describe what arose in your guide meditation:\n\nDid you perceive a presence? What was its quality or feeling?\n\nDid you receive any images, words, or sensations?\n\nWhat name or symbol seems to belong to this guide?"
+      },
+      {
+        type: "Journaling",
+        title: "Automatic Writing",
+        body: "After centering yourself in meditation, open to a blank page in your journal. At the top, write: 'Dear guides, what would you have me know today?' Then simply write without stopping, editing, or thinking — allow whatever comes to flow through your pen. Don't censor. Write for at least 5 minutes without lifting your pen.",
+        journalPrompt: "Dear guides, what would you have me know today?\n\n[Write without stopping for at least 5 minutes]"
+      },
+      {
+        type: "Awareness Practice",
+        title: "Recognizing Guidance",
+        body: "This week, notice every synchronicity, unexpected insight, 'coincidence,' and moment of clear knowing. These are your guides communicating. Record them here.",
+        questions: [
+          "What synchronicities did you notice today?",
+          "Did any stranger say something that seemed to speak directly to you?",
+          "Did you receive any unexpected insights during meditation or quiet moments?",
+          "Did you feel a strong sense of protection or guidance in a difficult moment?"
+        ]
+      }
+    ],
+    progress: [
+      "Completed the guide meeting meditation",
+      "Attempted automatic writing",
+      "Recorded at least one synchronicity",
+      "Daily meditation",
+      "Psychic journal entry"
+    ],
+    affirmation: "I am surrounded by loving guides and angels. I am never alone on this journey."
+  },
+  {
+    number: 10,
+    name: "Asking for Directions",
+    subtitle: "Developing Psychic Reading",
+    theme: "Having developed your inner faculties, you now learn to use them in service — practicing reading for yourself and others with accuracy, compassion, and integrity.",
+    teachings: [
+      {
+        title: "The Yeah-But Syndrome",
+        body: `<p>One of the greatest obstacles to using your psychic gifts is the inner critic — what Sonia calls the "Yeah-But" voice. "Yeah, I got that impression, but..." "Yeah, I sensed that, but it's probably just my imagination." "Yeah, I knew that was coming, but..."</p>
+        <p>The Yeah-But voice is the voice of fear dressed up as practicality. It has kept you safe in some ways, but it has also kept you small. The psychic pathway requires that you begin to trust your impressions enough to act on them — gently, with discernment, but courageously.</p>`
+      },
+      {
+        title: "Doing a Reading",
+        body: `<p>A psychic reading is simply the art of tuning in to someone's energy and sharing what you perceive. There is no mystical formula. You center yourself, set the intention to be of service, open your awareness, and report honestly what you receive.</p>
+        <p>The key qualities of a good reading are: neutrality (no emotional investment in the outcome), compassion (genuine care for the person), honesty (sharing what you actually perceive, not what they want to hear), and humility (acknowledging what you don't know).</p>
+        <p>Always remember: you are not the oracle — you are the instrument. The information comes through you, not from you.</p>`
+      },
+      {
+        title: "Inspirational & Automatic Writing",
+        body: `<p>Inspirational writing is the practice of sitting in meditation, connecting to your higher guidance, and then writing freely. It differs from journaling in that the intention is to receive — to allow wisdom that is beyond your ordinary thinking mind to come through.</p>
+        <p>Automatic writing is a more advanced form in which you write without conscious direction, allowing the subconscious and spiritual sources to move your hand. Both are powerful tools for developing and documenting your psychic perceptions.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Practice Reading",
+        title: "Reading for Yourself",
+        body: "Sit quietly. Ground yourself. Focus on an area of your life where you are seeking clarity or guidance. Don't ask 'what should I do' — ask 'what do I need to see or know about this situation?' Write whatever impressions come, without censoring.",
+        questions: [
+          "What area of my life am I focusing on for this reading?",
+          "What do I immediately sense or perceive about this situation?",
+          "What is the quality or energy of this situation?",
+          "What feels most important to pay attention to?",
+          "What is the most loving and truthful thing I can know about this?"
+        ]
+      },
+      {
+        type: "Advanced Practice",
+        title: "Inspirational Writing",
+        body: "Center yourself with 5 minutes of meditation. Then write at the top of the page: 'What is the highest truth about [a situation or question]?' Write without stopping for 10 minutes. Read back what you wrote and highlight any lines that feel particularly resonant or surprising.",
+        hasTimer: true,
+        journalPrompt: "My question or focus:\n\n[Write freely for 10 minutes without stopping or editing]"
+      },
+      {
+        type: "Practice Reading",
+        title: "Reading for Another",
+        body: "If you have a willing friend or partner, offer to do a simple psychic reading for them. Before they tell you anything, share your initial impressions: what you sense about their energy, any images or feelings that arise, any words or themes that seem relevant. Then check your accuracy.",
+        journalPrompt: "Person read for (initials):\n\nMy initial impressions before they shared anything:\n\nWhat they confirmed as accurate:\n\nWhat surprised me:\n\nWhat I want to develop further:"
+      }
+    ],
+    progress: [
+      "Did a reading for myself",
+      "Completed inspirational writing exercise",
+      "Attempted a reading for another (or prepared to)",
+      "Daily meditation",
+      "Psychic journal entry"
+    ],
+    affirmation: "I trust what I receive. I am a clear and loving channel for divine guidance."
+  },
+  {
+    number: 11,
+    name: "Using Your Compass",
+    subtitle: "Tools of Divination",
+    theme: "Throughout history, psychics have used physical tools as focal points for intuitive perception. This week we explore these tools — pendulums, cards, psychometry, and more.",
+    teachings: [
+      {
+        title: "Why Use Divination Tools?",
+        body: `<p>Divination tools serve as a bridge between the conscious and subconscious mind — they give your rational mind something to focus on while your intuitive mind does the real work. The tool itself has no magical power; you do. The tool is a lens.</p>
+        <p>Think of it this way: you could try to hear a distant whisper unaided, or you could cup your hand to your ear. The cupped hand doesn't create the sound — it helps you receive it. Divination tools are the cupped hand of the psychic.</p>`
+      },
+      {
+        title: "The Pendulum",
+        body: `<p>A pendulum is one of the simplest and most effective divination tools — simply a weight on a string. It works by amplifying the subtle ideomotor movements of the hand, which are unconsciously guided by your subconscious and psychic mind.</p>
+        <p>To use a pendulum: hold the string lightly, let the weight hang freely, and first establish your "yes" and "no" responses by asking clear questions with known answers. Then use it for guidance on questions that require clear yes/no or direction answers.</p>
+        <p>Precaution: the pendulum answers from your current state of consciousness. When emotionally invested in an answer, results can be distorted. Always approach with neutrality.</p>`
+      },
+      {
+        title: "Psychometry",
+        body: `<p>Psychometry is the ability to receive psychic impressions from physical objects. Every object holds the energetic imprint of those who have owned or touched it. By holding an object with clear, receptive intention, you can tune in to this stored energy.</p>
+        <p>This is a powerful practice for developing clairsentience and claircognizance. It's also deeply validating — there is nothing quite like holding a stranger's object and accurately perceiving aspects of their life that you couldn't logically have known.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Tool Practice",
+        title: "Pendulum Work",
+        body: "Create a simple pendulum: any small weight on a thread will do. Establish your yes/no responses. Then spend 15 minutes asking genuine questions — recording the responses and checking them against known information or outcomes later in the week.",
+        questions: [
+          "What direction did 'yes' move for you? 'No'?",
+          "What questions did you ask?",
+          "What responses did you receive?",
+          "What turned out to be accurate when you checked later?"
+        ]
+      },
+      {
+        type: "Sensing Practice",
+        title: "Psychometry Exercise",
+        body: "Ask a friend to give you a small personal object — a ring, watch, or key — that you have not seen before. Hold it in both hands, close your eyes, breathe, and simply allow impressions to come. Don't try to 'figure out' anything — just receive. Report everything, even if it seems random.",
+        journalPrompt: "Object held:\n\nImpressions received (report everything — colors, emotions, images, words, sensations):\n\nWhat the owner confirmed:\n\nAccuracy percentage and notes:"
+      },
+      {
+        type: "Remote Viewing",
+        title: "Location Remote Viewing",
+        body: "Choose a location you have never visited but that someone you know is familiar with. Ask them to hold the location in mind while you receive impressions. Draw or describe what you sense — layout, colors, feeling of the space, any notable objects or features.",
+        hasDrawing: true,
+        journalPrompt: "Location description impressions:\n\nWhat was confirmed as accurate:\n\nWhat surprised me:"
+      }
+    ],
+    progress: [
+      "Practiced pendulum work",
+      "Did psychometry with an object",
+      "Attempted location remote viewing",
+      "Daily meditation",
+      "Psychic journal entry"
+    ],
+    affirmation: "I use all tools of perception — inner and outer — with wisdom, integrity, and love."
+  },
+  {
+    number: 12,
+    name: "Welcome Home",
+    subtitle: "Integrating Your Gifts",
+    theme: "You have traveled the full pathway. Now the real journey begins — not as a special practice, but as a way of life. This final week integrates everything and opens the door to what comes next.",
+    teachings: [
+      {
+        title: "The Pathway Continues",
+        body: `<p>The twelve weeks you have just completed are not an end — they are a beginning. You have established practices, opened channels, and built a foundation. Now the psychic pathway simply becomes <em>the way you live</em>.</p>
+        <p>Psychic development is not a destination; it is a continuous unfolding. You will have weeks where your intuition is crystal clear and weeks where it seems muffled. Both are part of the process. The practices you've built — meditation, journaling, grounding, working with guides — are lifelong companions.</p>`
+      },
+      {
+        title: "Living Psychically",
+        body: `<p>To live psychically means to live with your awareness expanded and your heart open. It means trusting the subtle impressions that arise. It means acting on your intuition before you "know why." It means seeing the invisible threads that connect all things and all people.</p>
+        <p>It also means taking full responsibility for your gifts — using them with integrity, for the highest good of all, never for manipulation or self-aggrandizement. The psychic pathway is a pathway of service as much as it is a pathway of self-discovery.</p>`
+      },
+      {
+        title: "Your Unique Gifts",
+        body: `<p>No two people's psychic expression is the same. By now you have begun to discover which faculties are naturally strongest for you, which tools resonate, which practices feel most alive. Honor this uniqueness.</p>
+        <p>You may be a natural empath with extraordinary clairsentience. You may be strongly clairvoyant. You may have particular gifts with the pendulum or automatic writing. Follow what lights up. Develop what is natural. The pathway you walk is your own.</p>`
+      }
+    ],
+    exercises: [
+      {
+        type: "Integration",
+        title: "Your Psychic Profile",
+        body: "Looking back across the twelve weeks, answer these questions to understand your unique psychic gifts and how you want to develop them going forward:",
+        questions: [
+          "Which week's material resonated most deeply with you, and why?",
+          "What is your dominant psychic sense (clairvoyance, clairaudience, clairsentience, claircognizance)?",
+          "Which practice felt most natural and powerful for you?",
+          "What is the most surprising thing you discovered about yourself?",
+          "How has your relationship with your own intuition changed over these twelve weeks?",
+          "What do you want to develop further?"
+        ]
+      },
+      {
+        type: "Ceremony",
+        title: "Gratitude & Dedication Ceremony",
+        body: "Create a small ceremony to mark the completion of your journey and your dedication to living on the psychic pathway. Light a candle. Thank your guides. Write a letter of commitment to your developing self.",
+        journalPrompt: "Dear soul,\n\nI have walked twelve weeks of the psychic pathway. What I have discovered:\n\nWhat I am grateful for:\n\nWhat I commit to going forward:\n\nMy dedication to the path:\n\nWith love,"
+      },
+      {
+        type: "Meditation",
+        title: "Final Integration Meditation",
+        body: "One final meditation — but this time, with no agenda, no practice, no goal. Simply sit in the fullness of who you are now. Offer gratitude. Be present. Be the soul you have been remembering yourself to be.",
+        hasTimer: true,
+        journalPrompt: "In this final meditation, what did you feel, sense, or know? What has this journey meant to you?"
+      }
+    ],
+    progress: [
+      "Completed psychic profile reflection",
+      "Performed gratitude ceremony",
+      "Did final integration meditation",
+      "Full twelve weeks completed!",
+      "Ready to live the psychic pathway"
+    ],
+    affirmation: "I am home in my soul. I walk the psychic pathway with confidence, love, and joy."
+  }
+];
+
+const CHAKRAS = [
+  { name: "Root", location: "Base of spine", color: "#e53e3e", sanskrit: "Muladhara", element: "Earth", governs: "Security, survival, grounding, physical health", keywords: "I Am", openWhen: "You feel safe, grounded, and at home in your body", blockedWhen: "Fear, financial anxiety, physical health issues, feeling ungrounded" },
+  { name: "Sacral", location: "Lower abdomen", color: "#ed8936", sanskrit: "Svadhisthana", element: "Water", governs: "Creativity, sexuality, emotions, pleasure, flow", keywords: "I Feel", openWhen: "You are creative, emotionally flowing, and comfortable with pleasure", blockedWhen: "Rigidity, creative blocks, emotional numbness, guilt around pleasure" },
+  { name: "Solar Plexus", location: "Upper abdomen", color: "#ecc94b", sanskrit: "Manipura", element: "Fire", governs: "Personal power, will, confidence, transformation", keywords: "I Do", openWhen: "You feel empowered, decisive, and purposeful", blockedWhen: "Low self-esteem, powerlessness, indecision, need for others' approval" },
+  { name: "Heart", location: "Center of chest", color: "#48bb78", sanskrit: "Anahata", element: "Air", governs: "Love, compassion, connection, forgiveness, healing", keywords: "I Love", openWhen: "You give and receive love freely, feel connected to all life", blockedWhen: "Grief, loneliness, difficulty forgiving, fear of intimacy" },
+  { name: "Throat", location: "Throat", color: "#4299e1", sanskrit: "Vishuddha", element: "Ether", governs: "Communication, expression, truth, authenticity", keywords: "I Speak", openWhen: "You express yourself clearly, authentically, and creatively", blockedWhen: "Fear of speaking, dishonesty, difficulty expressing feelings" },
+  { name: "Third Eye", location: "Between eyebrows", color: "#667eea", sanskrit: "Ajna", element: "Light", governs: "Intuition, psychic perception, vision, wisdom", keywords: "I See", openWhen: "Your intuition is strong, you trust inner vision, psychic perception is clear", blockedWhen: "Difficulty trusting intuition, confusion, lack of vision, cynicism" },
+  { name: "Crown", location: "Top of head", color: "#9f7aea", sanskrit: "Sahasrara", element: "Consciousness", governs: "Divine connection, spiritual awareness, unity consciousness", keywords: "I Know", openWhen: "You feel connected to the divine, at one with all things", blockedWhen: "Spiritual disconnection, meaninglessness, closed mindedness" }
+];
+
+
+let state = {
+  started: false, completedWeeks: [], exerciseData: {},
+  progressChecks: {}, daysActive: [], firstStart: null
+};
+
+function loadState() {
+  const saved = localStorage.getItem('psychic_portal_v1');
+  if (saved) { try { state = JSON.parse(saved); return true; } catch(e) {} }
+  return false;
+}
+
+function saveState() {
+  const today = new Date().toDateString();
+  if (!state.daysActive.includes(today)) state.daysActive.push(today);
+  if (!state.firstStart) state.firstStart = Date.now();
+  localStorage.setItem('psychic_portal_v1', JSON.stringify(state));
+}
+
+function resetProgress() {
+  if (confirm('This will erase all your progress. Are you sure?')) {
+    localStorage.removeItem('psychic_portal_v1');
+    state = { started: false, completedWeeks: [], exerciseData: {}, progressChecks: {}, daysActive: [], firstStart: null };
+    showScreen('screen-landing'); initLanding();
+  }
+}
+
+function init() { createStars(); loadState(); initLanding(); }
+
+function createStars() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 100; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 1.5 + 0.3;
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;--d:${3+Math.random()*5}s;--delay:${-Math.random()*8}s;--min-op:${0.02+Math.random()*0.08};--max-op:${0.3+Math.random()*0.5};`;
+    c.appendChild(s);
+  }
+}
+
+function initLanding() {
+  const has = state.started || state.completedWeeks.length > 0;
+  document.getElementById('landing-new').style.display = has ? 'none' : 'block';
+  document.getElementById('landing-returning').style.display = has ? 'block' : 'none';
+  if (has) {
+    document.getElementById('stat-weeks').textContent = state.completedWeeks.length;
+    document.getElementById('stat-exercises').textContent = Object.keys(state.exerciseData).length;
+    document.getElementById('stat-days').textContent = state.daysActive.length;
+  }
+}
+
+function startJourney() { state.started = true; saveState(); showMap(); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function showMap() { renderWeekGrid(); showScreen('screen-map'); }
+
+function renderWeekGrid() {
+  const grid = document.getElementById('week-grid');
+  grid.innerHTML = WEEKS.map((w, i) => {
+    const done = state.completedWeeks.includes(w.number);
+    const locked = i > 0 && !state.completedWeeks.includes(i) && !done;
+    const checks = state.progressChecks[`w${w.number}`] || [];
+    const pct = w.progress ? Math.round((checks.length / w.progress.length) * 100) : 0;
+    return `<div class="week-card ${done?'completed':''} ${locked?'locked':''}" onclick="${locked?'':`openWeek(${w.number})`}">
+      <div class="week-num">Week ${w.number}</div>
+      <div class="week-name">${w.name}</div>
+      <div class="week-subtitle">${w.subtitle}</div>
+      <div class="week-bar"><div class="week-bar-fill" style="width:${pct}%"></div></div>
+      ${locked?'<div style="font-size:0.62rem;color:var(--text-muted);margin-top:0.6rem;letter-spacing:0.1em">Complete previous week to unlock</div>':''}
+    </div>`;
+  }).join('');
+}
+
+function openWeek(n) {
+  const week = WEEKS.find(w => w.number === n);
+  document.getElementById('week-content').innerHTML = renderWeekContent(week);
+  showScreen('screen-week');
+  initWeekInteractions(week);
+}
+
+function renderWeekContent(week) {
+  const checks = state.progressChecks[`w${week.number}`] || [];
+  return `
+    <div class="week-detail-header">
+      <button class="btn btn-ghost" onclick="showMap()">← All Weeks</button>
+      <div class="week-counter">Week ${week.number} of 12</div>
+    </div>
+    <div class="week-hero">
+      <div class="hero-eyebrow">The Psychic Portal · Week ${week.number}</div>
+      <div class="hero-title">${week.name}</div>
+      <div class="hero-theme">${week.theme}</div>
+      <div class="hero-gold-line"></div>
+    </div>
+    <div class="affirmation">
+      <div class="affirmation-text">${week.affirmation}</div>
+      <div class="affirmation-label">This Week's Affirmation</div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(event,'tab-learn')">Teachings</button>
+      <button class="tab" onclick="switchTab(event,'tab-practice')">Practices</button>
+      <button class="tab" onclick="switchTab(event,'tab-progress')">Progress</button>
+    </div>
+    <div class="tab-content active" id="tab-learn">
+      ${week.teachings.map((t,i) => `
+        <div class="teaching-block">
+          <div class="teaching-label">${t.title}</div>
+          <div class="teaching-body">${t.body}</div>
+        </div>
+        ${i < week.teachings.length-1 ? '<div class="divider-ornament">✦ ✦ ✦</div>' : ''}
+      `).join('')}
+    </div>
+    <div class="tab-content" id="tab-practice">
+      ${week.exercises.map((ex,ei) => renderExercise(ex, week.number, ei)).join('')}
+    </div>
+    <div class="tab-content" id="tab-progress">
+      <div class="teaching-label" style="margin-bottom:1.2rem">Daily Checklist</div>
+      <div class="progress-list">
+        ${week.progress.map((item, pi) => {
+          const done = checks.includes(pi);
+          return `<div class="progress-item">
+            <div class="progress-text">${item}</div>
+            <div class="check ${done?'done':''}" onclick="toggleCheck(${week.number},${pi},this)">${done?'✦':''}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="complete-section">
+        ${state.completedWeeks.includes(week.number)
+          ? '<div class="complete-badge">✦ &nbsp; Week Complete &nbsp; ✦</div>'
+          : `<button class="btn btn-gold" onclick="completeWeek(${week.number})">Complete This Week</button>
+             <p style="font-size:0.72rem;color:var(--text-muted);margin-top:1rem;font-family:Playfair Display,serif;font-style:italic">Mark complete when you have worked through all checklist items.</p>`
+        }
+      </div>
+    </div>
+    <div class="bottom-nav">
+      ${week.number > 1 ? `<button class="btn btn-ghost" onclick="openWeek(${week.number-1})">← Week ${week.number-1}</button>` : '<div></div>'}
+      ${week.number < 12 ? `<button class="btn btn-ghost" onclick="openWeek(${week.number+1})">Week ${week.number+1} →</button>` : '<div></div>'}
+    </div>`;
+}
+
+function renderExercise(ex, weekNum, idx) {
+  const key = `w${weekNum}_ex${idx}`;
+  let extras = '';
+
+  if (ex.hasTimer) extras += `
+    <div class="timer-wrap">
+      <div class="timer-label-top">Meditation Timer</div>
+      <div class="timer-ring-wrap">
+        <svg class="timer-svg" width="150" height="150" viewBox="0 0 150 150">
+          <defs><linearGradient id="tg${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#a07e30"/><stop offset="100%" stop-color="#f0c870"/>
+          </linearGradient></defs>
+          <circle class="timer-track" cx="75" cy="75" r="65"/>
+          <circle class="timer-progress" id="prog${idx}" cx="75" cy="75" r="65"
+            stroke="url(#tg${idx})" stroke-dasharray="${2*Math.PI*65}" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-display" id="tlabel${idx}">—</div>
+      </div>
+      <div class="timer-controls">
+        <select class="timer-select" id="tdur${idx}">
+          <option value="300">5 min</option><option value="600">10 min</option>
+          <option value="1200" selected>20 min</option><option value="1800">30 min</option>
+        </select>
+        <button class="btn btn-gold" style="padding:0.6rem 1.4rem;font-size:0.65rem" onclick="startTimer(${idx})">Begin</button>
+        <button class="btn btn-ghost" style="padding:0.6rem 1.2rem" onclick="stopTimer(${idx})">Stop</button>
+      </div>
+    </div>`;
+
+  if (ex.hasChakras) extras += `
+    <div class="chakra-grid">${CHAKRAS.map((c,ci) => `
+      <div class="chakra-card" onclick="showChakraDetail(${ci})">
+        <div class="chakra-dot" style="background:${c.color};box-shadow:0 0 12px ${c.color}66"></div>
+        <div class="chakra-name">${c.name}</div>
+        <div class="chakra-loc">${c.location}</div>
+      </div>`).join('')}</div>
+    <div class="chakra-detail" id="chakra-detail"></div>`;
+
+  if (ex.hasDrawing) extras += `
+    <div class="canvas-wrap">
+      <canvas id="rv-canvas" width="400" height="260"></canvas>
+      <div class="canvas-tools">
+        <span style="font-size:0.6rem;color:var(--text-muted);letter-spacing:0.15em">COLOR</span>
+        ${['#D4A843','#E9D5E6','#9C86B9','#48bb78','#63b3ed','#fc8181','#f1f1f1'].map(c =>
+          `<div class="swatch" style="background:${c}" onclick="setDrawColor('${c}',this)"></div>`).join('')}
+        <div class="swatch" style="background:#1a1020;border:1px solid rgba(255,255,255,0.15)" onclick="setDrawColor('#1a1020',this)" title="Erase"></div>
+        <button class="btn btn-ghost" style="padding:0.4rem 1rem;font-size:0.62rem" onclick="clearCanvas()">Clear</button>
+      </div>
+    </div>`;
+
+  if (ex.hasSensitivity && ex.sensitivityItems) {
+    extras += ex.sensitivityItems.map((item, si) => `
+      <div class="sens-item">
+        <div class="sens-label">${item}</div>
+        <input type="range" class="sens-slider" min="1" max="10" value="5"
+          oninput="this.parentElement.querySelector('.sens-val').textContent=this.value"
+          onchange="saveSlider('${key}_s${si}',this.value)">
+        <div class="sens-row">
+          <span>Blocked</span>
+          <span style="color:var(--gold)">Current: <span class="sens-val">5</span></span>
+          <span>Wide Open</span>
+        </div>
+      </div>`).join('');
+  }
+
+  if (ex.hasRating && ex.ratings) {
+    extras += ex.ratings.map((item, ri) => `
+      <div style="margin-bottom:1rem">
+        <div style="font-family:'Playfair Display',serif;font-size:0.9rem;color:rgba(255,245,235,0.65);margin-bottom:0.3rem">${item}</div>
+        <div class="rating-row">
+          ${[1,2,3,4,5].map(n => `<span class="rating-star" onclick="setRating('${key}_r${ri}',${n},this.parentElement)">★</span>`).join('')}
+          <span class="rating-hint">Rarely → Often</span>
+        </div>
+      </div>`).join('');
+  }
+
+  const questions = ex.questions ? ex.questions.map((q, qi) => `
+    <div class="question-item">
+      <div class="question-text">${q}</div>
+      <textarea class="journal-area" style="min-height:70px" placeholder="Your reflection..."
+        onblur="saveResponse('${key}_q${qi}',this.value)">${state.exerciseData[`${key}_q${qi}`]||''}</textarea>
+    </div>`).join('') : '';
+
+  const journal = ex.journalPrompt ? `
+    <div class="journal-label">Journal Entry</div>
+    <textarea class="journal-area" placeholder="${ex.journalPrompt}"
+      onblur="saveResponse('${key}_j',this.value)">${state.exerciseData[`${key}_j`]||''}</textarea>
+    <div class="save-row">
+      <span class="saved-flash" id="sf_${key}">✦ Saved</span>
+      <button class="btn btn-ghost" style="padding:0.5rem 1.2rem;font-size:0.62rem" onclick="manualSave('${key}_j',this)">Save Entry</button>
+    </div>` : '';
+
+  return `<div class="exercise-card">
+    <div class="exercise-type">${ex.type}</div>
+    <div class="exercise-title">${ex.title}</div>
+    <div class="exercise-body">${ex.body}</div>
+    ${extras}${questions}${journal}
+  </div>`;
+}
+
+function switchTab(e, id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  e.target.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+
+function toggleCheck(wn, pi, el) {
+  const key = `w${wn}`;
+  if (!state.progressChecks[key]) state.progressChecks[key] = [];
+  const arr = state.progressChecks[key];
+  const i = arr.indexOf(pi);
+  if (i === -1) { arr.push(pi); el.classList.add('done'); el.textContent = '✦'; }
+  else { arr.splice(i,1); el.classList.remove('done'); el.textContent = ''; }
+  saveState();
+}
+
+function completeWeek(n) {
+  if (!state.completedWeeks.includes(n)) {
+    state.completedWeeks.push(n); saveState();
+    showToast('✦  Week ' + n + ' complete — the pathway continues');
+    setTimeout(() => {
+      if (n < 12) { if (confirm('Ready to open Week ' + (n+1) + '?')) openWeek(n+1); else showMap(); }
+      else { showToast('✦  You have completed the full Psychic Pathway ✦'); showMap(); }
+    }, 1600);
+  }
+}
+
+function saveResponse(k, v) { state.exerciseData[k] = v; saveState(); }
+
+function manualSave(key, btn) {
+  const ta = btn.parentElement.previousElementSibling;
+  if (ta) saveResponse(key, ta.value);
+  const fl = document.getElementById('sf_' + key.replace('_j',''));
+  if (fl) { fl.style.opacity = 1; setTimeout(() => fl.style.opacity = 0, 2000); }
+  showToast('Entry saved ✦');
+}
+
+function setRating(key, val, container) {
+  state.exerciseData[key] = val; saveState();
+  container.querySelectorAll('.rating-star').forEach((s,i) => s.classList.toggle('active', i < val));
+}
+
+function saveSlider(k, v) { state.exerciseData[k] = v; saveState(); }
+
+const timers = {};
+function startTimer(idx) {
+  if (timers[idx]) clearInterval(timers[idx]);
+  const dur = parseInt(document.getElementById(`tdur${idx}`)?.value || 1200);
+  let rem = dur;
+  const circ = 2 * Math.PI * 65;
+  const progEl = document.getElementById(`prog${idx}`);
+  const labEl = document.getElementById(`tlabel${idx}`);
+  const tick = () => {
+    const m = Math.floor(rem/60), s = rem%60;
+    if (labEl) labEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    if (progEl) progEl.style.strokeDashoffset = circ*(1-rem/dur);
+    if (rem <= 0) { clearInterval(timers[idx]); showToast('✦  Meditation complete'); return; }
+    rem--;
+  };
+  tick(); timers[idx] = setInterval(tick, 1000);
+}
+function stopTimer(idx) {
+  if (timers[idx]) { clearInterval(timers[idx]); delete timers[idx]; }
+  const l = document.getElementById(`tlabel${idx}`); if (l) l.textContent = '—';
+  const p = document.getElementById(`prog${idx}`); if (p) p.style.strokeDashoffset = 0;
+}
+
+let drawColor = '#D4A843', drawing = false, lastX = 0, lastY = 0;
+function setDrawColor(c, el) {
+  drawColor = c;
+  document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+function clearCanvas() {
+  const cv = document.getElementById('rv-canvas');
+  if (cv) cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+}
+function initWeekInteractions() {
+  setTimeout(() => {
+    const cv = document.getElementById('rv-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const pos = e => {
+      const r = cv.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return [(t.clientX-r.left)*(cv.width/r.width), (t.clientY-r.top)*(cv.height/r.height)];
+    };
+    cv.addEventListener('mousedown', e => { drawing=true; [lastX,lastY]=pos(e); });
+    cv.addEventListener('touchstart', e => { e.preventDefault(); drawing=true; [lastX,lastY]=pos(e); }, {passive:false});
+    const draw = e => {
+      if (!drawing) return;
+      if (e.touches) e.preventDefault();
+      const [x,y] = pos(e);
+      ctx.beginPath(); ctx.strokeStyle=drawColor; ctx.lineWidth=drawColor==='#1a1020'?18:2.5;
+      ctx.moveTo(lastX,lastY); ctx.lineTo(x,y); ctx.stroke();
+      [lastX,lastY]=[x,y];
+    };
+    cv.addEventListener('mousemove', draw);
+    cv.addEventListener('touchmove', draw, {passive:false});
+    ['mouseup','mouseleave','touchend'].forEach(ev => cv.addEventListener(ev, () => drawing=false));
+  }, 100);
+}
+
+function showChakraDetail(idx) {
+  const c = CHAKRAS[idx];
+  const d = document.getElementById('chakra-detail');
+  if (!d) return;
+  d.innerHTML = `
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem">
+      <div style="width:44px;height:44px;border-radius:50%;background:${c.color};box-shadow:0 0 20px ${c.color}88;flex-shrink:0"></div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--text)">${c.name} Chakra</div>
+        <div style="font-family:'Jost',sans-serif;font-weight:200;font-size:0.7rem;color:var(--text-muted);letter-spacing:0.1em">${c.sanskrit} · ${c.location}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+      <div><div style="font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:0.3rem">Element</div><div style="font-family:'Playfair Display',serif;font-size:0.9rem;color:rgba(255,245,235,0.7)">${c.element}</div></div>
+      <div><div style="font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:0.3rem">Keyword</div><div style="font-family:'Playfair Display',serif;font-size:0.9rem;color:rgba(255,245,235,0.7)">${c.keywords}</div></div>
+    </div>
+    <div style="margin-bottom:0.8rem"><div style="font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:0.3rem">Governs</div><div style="font-family:'Playfair Display',serif;font-size:0.85rem;color:rgba(255,245,235,0.65)">${c.governs}</div></div>
+    <div style="margin-bottom:0.8rem"><div style="font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:0.3rem">Open When</div><div style="font-family:'Playfair Display',serif;font-style:italic;font-size:0.85rem;color:rgba(255,245,235,0.65)">${c.openWhen}</div></div>
+    <div><div style="font-size:0.58rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);opacity:0.6;margin-bottom:0.3rem">Blocked When</div><div style="font-family:'Playfair Display',serif;font-style:italic;font-size:0.85rem;color:rgba(255,245,235,0.65)">${c.blockedWhen}</div></div>`;
+  d.classList.add('show');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+init();
+</script>
+</body>
+</html>
